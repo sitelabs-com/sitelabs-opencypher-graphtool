@@ -253,14 +253,16 @@ class Schema:
             return
         self._vidx, self._eidx = {}, {}
         vpm, epm = g.vp[self.id_map], g.ep[self.id_map]
-        for v in g.vertices():
-            i = vpm[v]
-            if i:
-                self._index_put("node", norm_id(i), v)
-        for e in g.edges():
-            i = epm[e]
-            if i:
-                self._index_put("relationship", norm_id(i), e)
+        if g.num_vertices():                    # starting graph-tool's iterator alone costs ~0.1 ms,
+            for v in g.vertices():              # which an empty graph (a new query's) needn't pay
+                i = vpm[v]
+                if i:
+                    self._index_put("node", norm_id(i), v)
+        if g.num_edges():
+            for e in g.edges():
+                i = epm[e]
+                if i:
+                    self._index_put("relationship", norm_id(i), e)
 
     def assign_missing_ids(self, g: Graph) -> int:
         """Give every element that has no id a fresh UUID. Returns how many."""

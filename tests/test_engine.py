@@ -1613,6 +1613,24 @@ def test_missing_and_orphan_reverse_rows_are_reported_and_repaired():
     assert e.cy.verify().ok
 
 
+def test_bind_indexes_what_a_graph_has_and_walks_an_empty_one_not_at_all():
+    e = fresh()
+    e.cy.run("CREATE (a:Person {name:'Ann'})-[:KNOWS]->(b:Person {name:'Bob'})")
+    s = Schema.from_dict(e.sc.to_dict())
+    s.bind(e.g)                                        # a graph with elements: indexed from them
+    assert len(s._vidx) == 2 and len(s._eidx) == 1
+
+    class Empty(Graph):
+        def vertices(self):
+            raise AssertionError("walked the vertices of an empty graph")
+
+        def edges(self):
+            raise AssertionError("walked the edges of an empty graph")
+    t = Schema()
+    t.bind(Empty(directed=True))                       # a new query's graph: nothing to walk
+    assert t._vidx == {} and t._eidx == {}
+
+
 def test_reverse_setup_errors():
     raises(ValueError, lambda: Schema().bind(Graph(), id_index="store"), "property store")
     raises(ValueError, lambda: Schema().bind(Graph(), id_index="x"))

@@ -11,6 +11,16 @@ writes (what a stored graph or keyspace needs to keep working).
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-11-26
+
+### Fixed
+
+- **Binding a schema to an empty graph is about 0.2 ms faster.** `Schema.bind` built its id index
+  by walking the graph's vertices and edges, and starting graph-tool's iterators costs about
+  0.1 ms each even with nothing to walk. A graph with no vertices (or no edges) is no longer
+  walked. Every new engine on an empty graph pays it once: in sitelabs-partitioned-graph, every
+  query, about a seventh of an indexed lookup's time at the coordinator.
+
 ## [0.2.1] - 2026-11-20
 
 ### Added
@@ -131,7 +141,9 @@ writes (what a stored graph or keyspace needs to keep working).
   modules (lexer, parser, planner and execution, models and schema, stores including Cassandra,
   graph functions, procedures), with its 103 tests. Gremlin's leftovers removed.
 
-[Unreleased]: https://github.com/sitelabs-com/sitelabs-opencypher-graphtool/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/sitelabs-com/sitelabs-opencypher-graphtool/compare/v0.2.2...HEAD
+[0.2.2]: https://github.com/sitelabs-com/sitelabs-opencypher-graphtool/compare/v0.2.1...v0.2.2
+[0.2.1]: https://github.com/sitelabs-com/sitelabs-opencypher-graphtool/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/sitelabs-com/sitelabs-opencypher-graphtool/compare/v0.1.7...v0.2.0
 [0.1.7]: https://github.com/sitelabs-com/sitelabs-opencypher-graphtool/compare/v0.1.6...v0.1.7
 [0.1.6]: https://github.com/sitelabs-com/sitelabs-opencypher-graphtool/compare/v0.1.5...v0.1.6
