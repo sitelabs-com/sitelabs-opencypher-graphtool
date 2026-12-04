@@ -15,14 +15,16 @@ writes (what a stored graph or keyspace needs to keep working).
 
 ### Fixed
 
-- **Walking a node's relationships costs about 1 microsecond, not about 0.1 ms.** graph-tool's
-  edge iterators end with a C++ exception that costs about 0.1 ms to reach Python, whatever the
-  node's degree, and the engine ran one to its end for every node it expanded (`_incident`), and
-  for every node `DELETE` checked or `DETACH DELETE` removed. Each list is now taken by the node's
-  degree (`_all_edges`), so the iterator never reaches its end: the same relationships, in the same
-  order. A two-hop query from a node of 10,000 neighbours took about 1.6 s and now takes about
-  0.46 s (in sitelabs-partitioned-graph, at the coordinator, locally); from 100 neighbours, 15.7 ms
-  and now 4.9 ms. (0.2.2 put this cost down to starting an iterator; it is ending one.)
+- **Walking a node's relationships no longer pays for ending graph-tool's iterator.** graph-tool's
+  edge iterators end with a C++ exception, whose cost reaching Python is about 0.1 ms on macOS and
+  about 7.5 microseconds on Linux, whatever the node's degree. The engine ran one to its end for
+  every node it expanded (`_incident`), and for every node `DELETE` checked or `DETACH DELETE`
+  removed. Each list is now taken by the node's degree (`_all_edges`), so the iterator never reaches
+  its end (about 1 microsecond a node on either): the same relationships, in the same order. In
+  sitelabs-partitioned-graph, a two-hop query from a node of 10,000 neighbours: on macOS (locally)
+  about 1.6 s before and 0.46 s after, and from 100 neighbours 15.7 ms and 4.9 ms; on Linux (the
+  cloud, a c6i.large coordinator) the coordinator's work fell from about 640 ms to 580 ms, about
+  10%. (0.2.2 put this cost down to starting an iterator; it is ending one.)
 
 ## [0.2.2] - 2026-11-26
 
