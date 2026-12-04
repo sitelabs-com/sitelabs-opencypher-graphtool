@@ -15,6 +15,8 @@
 """openCypher: graph-aware functions (their first argument is the runner)."""
 from __future__ import annotations
 
+from itertools import islice
+
 from graph_tool import Edge
 from graph_tool import Graph
 from graph_tool import Vertex
@@ -122,13 +124,24 @@ _GRAPH_FUNCS: dict[str, Callable] = {
 }
 
 
+def _all_edges(g: Graph, v: Vertex) -> list:
+    """`v`'s relationships, as list(v.all_edges()) gives them (out, then in), but each list taken by
+    its degree: graph-tool's edge iterators end with a C++ exception that costs about 0.1 ms to
+    reach Python, so running one to its end costs about 0.1 ms whatever the degree. Taking exactly
+    the degree never reaches the end (about 1 microsecond for a node of one relationship)."""
+    out = list(islice(v.out_edges(), v.out_degree()))
+    if not g.is_directed():
+        return out                                   # an undirected graph's in_edges() are none
+    return out + list(islice(v.in_edges(), v.in_degree()))
+
+
 def _incident(g: Graph, v: Vertex, direction: str) -> list:
     if direction == "out":
-        return list(v.out_edges())
+        return list(islice(v.out_edges(), v.out_degree()))
     if direction == "in":
-        return list(v.in_edges())
+        return list(islice(v.in_edges(), v.in_degree())) if g.is_directed() else []
     seen, out = set(), []
-    for e in v.all_edges():
+    for e in _all_edges(g, v):
         k = _ekey(g, e)
         if k not in seen:
             seen.add(k); out.append(e)

@@ -11,6 +11,19 @@ writes (what a stored graph or keyspace needs to keep working).
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-04
+
+### Fixed
+
+- **Walking a node's relationships costs about 1 microsecond, not about 0.1 ms.** graph-tool's
+  edge iterators end with a C++ exception that costs about 0.1 ms to reach Python, whatever the
+  node's degree, and the engine ran one to its end for every node it expanded (`_incident`), and
+  for every node `DELETE` checked or `DETACH DELETE` removed. Each list is now taken by the node's
+  degree (`_all_edges`), so the iterator never reaches its end: the same relationships, in the same
+  order. A two-hop query from a node of 10,000 neighbours took about 1.6 s and now takes about
+  0.46 s (in sitelabs-partitioned-graph, at the coordinator, locally); from 100 neighbours, 15.7 ms
+  and now 4.9 ms. (0.2.2 put this cost down to starting an iterator; it is ending one.)
+
 ## [0.2.2] - 2026-11-26
 
 ### Fixed
@@ -141,7 +154,8 @@ writes (what a stored graph or keyspace needs to keep working).
   modules (lexer, parser, planner and execution, models and schema, stores including Cassandra,
   graph functions, procedures), with its 103 tests. Gremlin's leftovers removed.
 
-[Unreleased]: https://github.com/sitelabs-com/sitelabs-opencypher-graphtool/compare/v0.2.2...HEAD
+[Unreleased]: https://github.com/sitelabs-com/sitelabs-opencypher-graphtool/compare/v0.2.3...HEAD
+[0.2.3]: https://github.com/sitelabs-com/sitelabs-opencypher-graphtool/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/sitelabs-com/sitelabs-opencypher-graphtool/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/sitelabs-com/sitelabs-opencypher-graphtool/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/sitelabs-com/sitelabs-opencypher-graphtool/compare/v0.1.7...v0.2.0

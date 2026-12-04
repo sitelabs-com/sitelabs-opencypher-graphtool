@@ -36,7 +36,7 @@ from .schema import Schema, _SCHEMAS, _STORES
 from .elements import _create_relationship, _create_node, _set_props
 from .stores import PropertyStore
 from .cassandra_store import _REV_MARKER
-from .graph_functions import VECTOR_SCAN_LIMIT
+from .graph_functions import VECTOR_SCAN_LIMIT, _all_edges
 from .clauses import _Run, _delete_elements, _msg, _pattern_vars
 from .procedures import VECTOR_SEARCH_OVERSAMPLE
 
@@ -705,7 +705,7 @@ class OpenCypher:
                             relationships[i] = sc._eidx[i]
                 seen = {int(g.edge_index[e]) for e in relationships.values()}
                 for v in verts.values():             # detach: remove incident relationships too
-                    for e in list(v.all_edges()):
+                    for e in _all_edges(g, v):
                         if int(g.edge_index[e]) not in seen:
                             seen.add(int(g.edge_index[e]))
                             relationships[sc.get_id(g, e) or f"#{int(g.edge_index[e])}"] = e

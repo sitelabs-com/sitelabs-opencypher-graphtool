@@ -253,7 +253,7 @@ class Schema:
             return
         self._vidx, self._eidx = {}, {}
         vpm, epm = g.vp[self.id_map], g.ep[self.id_map]
-        if g.num_vertices():                    # starting graph-tool's iterator alone costs ~0.1 ms,
+        if g.num_vertices():                    # ending graph-tool's iterator alone costs ~0.1 ms,
             for v in g.vertices():              # which an empty graph (a new query's) needn't pay
                 i = vpm[v]
                 if i:

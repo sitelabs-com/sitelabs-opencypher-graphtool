@@ -26,6 +26,7 @@ from .common import _txn_of
 from .ids import stable_id
 from .ast_nodes import Call, Create, Delete, Match, Merge, PPart, Proj, Remove, SetC, Single, Unwind, _has_agg
 from .values import CPath, _ekey, _hk, _rank
+from .graph_functions import _all_edges
 from .schema import Schema
 from .elements import _all_keys, _create_relationship, _create_node, _prefetch_objs, _set_props, _undo_relationship_delete, _undo_node_delete
 from .execution import _HID
@@ -413,11 +414,11 @@ class _Run(_RunBase):                                 # the runner, continued: c
                 collect(self.ev(ex, r))
         if c.detach:
             for v in verts.values():
-                for e in v.all_edges():
+                for e in _all_edges(g, v):
                     relationships[_ekey(g, e)] = e
         else:
             for v in verts.values():
-                if any(_ekey(g, e) not in relationships for e in v.all_edges()):
+                if any(_ekey(g, e) not in relationships for e in _all_edges(g, v)):
                     raise OpenCypherError("Cannot delete node, because it still has relationships. "
                                       "To delete this node, you must first delete its relationships, "
                                       "or use DETACH DELETE")

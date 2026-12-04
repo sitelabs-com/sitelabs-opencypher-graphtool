@@ -2199,3 +2199,43 @@ def test_a_map_is_not_a_property_value_except_in_a_map_field():
     plain = opencypher(Graph())                                                 # no store at all
     raises(OpenCypherError, lambda: plain.run("CREATE (:Q {m: {a: 1}})"), "a map can't be")
     assert plain.run("CREATE (q:Q {m: [1, 2]}) RETURN q.m AS m").value() == [1, 2]
+
+
+def test_a_nodes_relationships_are_as_graph_tools_iterators_give_them():
+    """_incident and _all_edges take each list by the node's degree (graph-tool's iterators cost about
+    0.1 ms to run to their end): the same relationships in the same order as list(v.out_edges()),
+    list(v.in_edges()) and list(v.all_edges()), self loops and parallel relationships included, on a
+    graph, filtered, reversed and undirected views of it, and an undirected graph."""
+    from itertools import islice
+    from graph_tool import GraphView
+    from opencypher_graphtool.graph_functions import _all_edges, _incident
+    from opencypher_graphtool.values import _ekey
+    g = Graph(directed=True)
+    g.add_vertex(8)
+    g.add_edge_list([(0, 1), (1, 2), (2, 1), (3, 3), (3, 4), (3, 4), (4, 0), (5, 3), (0, 6), (0, 7)])
+    u = Graph(directed=False)
+    u.add_vertex(4)
+    u.add_edge_list([(0, 1), (1, 2), (2, 2), (1, 3)])
+    views = [g, GraphView(g, efilt=lambda e: int(e.source()) != 3), GraphView(g, vfilt=lambda v: int(v) != 1),
+             GraphView(g, reversed=True), GraphView(g, directed=False), u]
+    for h in views:
+        for v in h.vertices():
+            assert _incident(h, v, "out") == list(v.out_edges())
+            assert _incident(h, v, "in") == list(v.in_edges())
+            assert _all_edges(h, v) == list(v.all_edges())
+            seen, want = set(), []
+            for e in v.all_edges():
+                if _ekey(h, e) not in seen:
+                    seen.add(_ekey(h, e)); want.append(e)
+            assert _incident(h, v, "all") == want
+
+
+def test_detach_delete_removes_every_relationship_of_a_node():
+    """DETACH DELETE finds a node's relationships by its degree (_all_edges): out, in and self loops."""
+    cy = fresh().cy
+    cy.run("CREATE (a:Person {name: 'a'}), (b:Person {name: 'b'}), (c:Person {name: 'c'}), "
+           "(a)-[:KNOWS]->(b), (c)-[:KNOWS]->(a), (a)-[:KNOWS]->(a), (b)-[:KNOWS]->(c)")
+    raises(OpenCypherError, lambda: cy.run("MATCH (a:Person {name: 'a'}) DELETE a"), "still has relationships")
+    cy.run("MATCH (a:Person {name: 'a'}) DETACH DELETE a")
+    assert cy.run("MATCH ()-[r]->() RETURN count(r) AS n").rows == [{"n": 1}]
+    assert cy.run("MATCH (n) RETURN count(n) AS n").rows == [{"n": 2}]
