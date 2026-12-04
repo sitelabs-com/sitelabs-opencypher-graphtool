@@ -11,6 +11,19 @@ writes (what a stored graph or keyspace needs to keep working).
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-12-04
+
+### Fixed
+
+- **`gt.connectedComponents` and `gt.peerPressure` no longer depend on the order nodes were added.**
+  A component's `componentId`, and a cluster's `cluster`, was the id of its node added first, and
+  peer pressure broke a tie between labels for the one whose node was added first, so the same graph
+  loaded in another order could name its groups differently and, for peer pressure, find other
+  groups. A group is now named by the smallest id among its nodes, and a tie goes to the smallest
+  id. In sitelabs-partitioned-graph, whose partitioned graph has no order, the distributed engine
+  gives the same answers. On the karate club of the query catalogue, peer pressure with
+  `maxIterations: 30` now finds three clusters, not one.
+
 ## [0.2.3] - 2026-12-04
 
 ### Fixed
@@ -156,7 +169,8 @@ writes (what a stored graph or keyspace needs to keep working).
   modules (lexer, parser, planner and execution, models and schema, stores including Cassandra,
   graph functions, procedures), with its 103 tests. Gremlin's leftovers removed.
 
-[Unreleased]: https://github.com/sitelabs-com/sitelabs-opencypher-graphtool/compare/v0.2.3...HEAD
+[Unreleased]: https://github.com/sitelabs-com/sitelabs-opencypher-graphtool/compare/v0.2.4...HEAD
+[0.2.4]: https://github.com/sitelabs-com/sitelabs-opencypher-graphtool/compare/v0.2.3...v0.2.4
 [0.2.3]: https://github.com/sitelabs-com/sitelabs-opencypher-graphtool/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/sitelabs-com/sitelabs-opencypher-graphtool/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/sitelabs-com/sitelabs-opencypher-graphtool/compare/v0.2.0...v0.2.1

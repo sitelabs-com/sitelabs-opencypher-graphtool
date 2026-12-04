@@ -707,6 +707,32 @@ def test_cassandra_semijoin_queries():
 # =========================================================================== #
 # G. procedures
 # =========================================================================== #
+def test_components_and_clusters_dont_depend_on_the_order_nodes_were_added():
+    """gt.connectedComponents and gt.peerPressure name a group by the smallest id among its nodes, and
+    peer pressure breaks a tie for the smallest id: the same graph added in any order gives the same
+    answers (a partitioned graph, which has no order, gives them too)."""
+    import random
+    nodes = [f"00000000-0000-4000-8000-{i:012d}" for i in range(1, 25)]
+    rnd = random.Random(3)
+    rels = [(rnd.randrange(24), rnd.randrange(24)) for _ in range(30)] + [(i, (i + 1) % 6) for i in range(6)]
+    answers = []
+    for order in (list(range(24)), list(reversed(range(24))), rnd.sample(range(24), 24)):
+        e = fresh()
+        for i in order:
+            e.cy.run("CREATE (:Person {id: $id, n: $n})", {"id": nodes[i], "n": i})
+        for a, b in rels:
+            e.cy.run("MATCH (a {id: $a}), (b {id: $b}) CREATE (a)-[:KNOWS]->(b)", {"a": nodes[a], "b": nodes[b]})
+        cc = {r["n"]: r["c"] for r in e.cy.run("CALL gt.connectedComponents() YIELD node, componentId "
+                                                "RETURN node.n AS n, componentId AS c")}
+        pp = {r["n"]: r["c"] for r in e.cy.run("CALL gt.peerPressure({maxIterations: 30}) YIELD node, cluster "
+                                                "RETURN node.n AS n, cluster AS c")}
+        answers.append((cc, pp))
+        for groups in (cc, pp):                      # each group named by its smallest id
+            for name in set(groups.values()):
+                assert name == min(nodes[n] for n, c in groups.items() if c == name)
+    assert answers[0] == answers[1] == answers[2]
+
+
 def test_procedures():
     e = social()
     assert sorted(col(e.cy.run("CALL db.labels()"))) == sorted(VT)

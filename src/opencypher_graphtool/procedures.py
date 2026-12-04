@@ -15,6 +15,7 @@
 """openCypher: procedures (CALL ...)."""
 from __future__ import annotations
 
+import numpy as np
 from graph_tool import Graph
 from graph_tool import Vertex
 from typing import Any
@@ -116,10 +117,22 @@ def _proc_components(run, config=None):
     comp, _ = label_components(view, directed=False)
     alive = np.flatnonzero(mask)
     labels = np.asarray(comp.a)[alive]
-    _, first = np.unique(labels, return_index=True)
-    rep = {int(labels[f]): sc.get_id(g, g.vertex(int(alive[f]))) for f in first}
+    rep = _smallest_ids(g, sc, alive, labels)
     rows = [{"node": g.vertex(int(i)), "componentId": rep[int(l)]} for i, l in zip(alive, labels)]
     return ["node", "componentId"], rows
+
+
+def _node_ids(g: Graph, sc: Schema, idx) -> list:
+    return [sc.get_id(g, g.vertex(int(i))) for i in idx]
+
+
+def _smallest_ids(g: Graph, sc: Schema, idx, labels) -> dict:
+    """Each group's name: the smallest id among its nodes (whatever order the nodes were added in)."""
+    rep: dict = {}
+    for i, lab in zip(_node_ids(g, sc, idx), np.asarray(labels).tolist()):
+        if lab not in rep or i < rep[lab]:
+            rep[lab] = i
+    return rep
 
 
 def _proc_peer(run, config=None):
@@ -141,7 +154,12 @@ def _proc_peer(run, config=None):
                   "both": (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])}[d]
     alive = np.flatnonzero(mask)
     send, recv = np.r_[send, alive], np.r_[recv, alive]       # own label counts as one vote
-    lab = np.arange(n, dtype=np.int64)
+    # each node's own label is its rank by id, so a tie goes to the smallest id, whatever order the
+    # nodes were added in
+    ids = _node_ids(g, sc, range(n))
+    by_id = sorted(range(n), key=lambda i: (ids[i] is None, ids[i] or ""))
+    lab = np.zeros(n, dtype=np.int64)
+    lab[np.array(by_id, dtype=np.int64)] = np.arange(n, dtype=np.int64)
     for _ in range(int(c.get("maxIterations", 30))):
         key, cnt = np.unique(recv * n + lab[send], return_counts=True)
         v, l = key // n, key % n
@@ -153,11 +171,8 @@ def _proc_peer(run, config=None):
         if np.array_equal(new, lab):
             break
         lab = new
-    low: dict = {}
-    for i in alive:
-        low.setdefault(int(lab[i]), int(i))
-    ids = {k: sc.get_id(g, g.vertex(i)) for k, i in low.items()}
-    rows = [{"node": g.vertex(int(i)), "cluster": ids[int(lab[i])]} for i in alive]
+    names = _smallest_ids(g, sc, alive, lab[alive])
+    rows = [{"node": g.vertex(int(i)), "cluster": names[int(lab[i])]} for i in alive]
     return ["node", "cluster"], rows
 
 
