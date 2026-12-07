@@ -19,7 +19,7 @@ import asyncio
 import collections
 import logging
 from collections import Counter
-from graph_tool import Graph
+from opencypher_graphtool._graph_tool import Graph
 from typing import Any
 from typing import Callable
 from typing import Iterable

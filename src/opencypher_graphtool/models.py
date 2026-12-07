@@ -19,7 +19,7 @@ import logging
 import re
 import uuid as _uuid
 import warnings
-from graph_tool import Graph
+from opencypher_graphtool._graph_tool import Graph
 from typing import Any
 from typing import Iterable
 from .errors import ConstraintError, SchemaMigrationError

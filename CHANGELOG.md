@@ -11,6 +11,18 @@ writes (what a stored graph or keyspace needs to keep working).
 
 ## [Unreleased]
 
+## [0.2.5] - 2026-12-07
+
+### Added
+
+- **The package works without graph-tool**, except running a query on one machine. graph-tool has
+  no build for a free-threaded Python (conda-forge), so a program on one that uses the parser,
+  the schema, the ids, the values or the data models (sitelabs-partitioned-graph's partition
+  servers) couldn't import this package. Every module now takes graph-tool's classes from
+  `opencypher_graphtool._graph_tool`: graph-tool's own when it is installed, else stand-ins that
+  no value is an instance of; making one (`OpenCypher` on a `Graph`) raises `GraphToolMissing`, an
+  `ImportError` that names graph-tool. With graph-tool installed nothing changes.
+
 ## [0.2.4] - 2026-12-04
 
 ### Fixed

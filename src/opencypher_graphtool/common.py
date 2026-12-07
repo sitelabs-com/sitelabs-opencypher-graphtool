@@ -16,7 +16,7 @@
 from __future__ import annotations
 
 from enum import Enum
-from graph_tool import Graph
+from opencypher_graphtool._graph_tool import Graph
 from typing import Any
 
 _TXN_ATTR = "_gt_txn"

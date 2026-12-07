@@ -20,9 +20,9 @@ import math as _math
 import random
 import time
 from dataclasses import dataclass
-from graph_tool import Edge
-from graph_tool import Graph
-from graph_tool import Vertex
+from opencypher_graphtool._graph_tool import Edge
+from opencypher_graphtool._graph_tool import Graph
+from opencypher_graphtool._graph_tool import Vertex
 from typing import Any
 from typing import Callable
 from .errors import OpenCypherError, OpenCypherSyntaxError

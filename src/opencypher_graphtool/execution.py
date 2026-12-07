@@ -18,8 +18,8 @@ from __future__ import annotations
 import re
 import time
 from collections import Counter
-from graph_tool import Edge
-from graph_tool import Vertex
+from opencypher_graphtool._graph_tool import Edge
+from opencypher_graphtool._graph_tool import Vertex
 from typing import Any
 from .errors import OpenCypherError, QueryTimeout, QueryTooLarge
 from .common import CORE_KEYS

@@ -15,9 +15,9 @@
 """openCypher: clauses (CREATE, MERGE, SET, DELETE, WITH, RETURN, ...)."""
 from __future__ import annotations
 
-from graph_tool import Edge
-from graph_tool import Graph
-from graph_tool import Vertex
+from opencypher_graphtool._graph_tool import Edge
+from opencypher_graphtool._graph_tool import Graph
+from opencypher_graphtool._graph_tool import Vertex
 from typing import Any
 from typing import Iterator
 from .errors import OpenCypherError

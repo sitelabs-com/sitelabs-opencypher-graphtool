@@ -20,7 +20,7 @@ import collections
 import contextlib
 import threading
 from collections import Counter
-from graph_tool import Graph
+from opencypher_graphtool._graph_tool import Graph
 from typing import Callable
 from .errors import LockTimeout, LockUpgradeError
 

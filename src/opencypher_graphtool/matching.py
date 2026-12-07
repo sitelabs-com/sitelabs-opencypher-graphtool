@@ -15,7 +15,7 @@
 """openCypher: MATCH machinery (pattern expansion)."""
 from __future__ import annotations
 
-from graph_tool import Vertex
+from opencypher_graphtool._graph_tool import Vertex
 from .errors import OpenCypherError
 from .common import CORE_KEYS, _CHUNKS, _norm
 from .ast_nodes import PNode, PPart, PRel

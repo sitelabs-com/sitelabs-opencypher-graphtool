@@ -17,9 +17,9 @@ from __future__ import annotations
 
 from itertools import islice
 
-from graph_tool import Edge
-from graph_tool import Graph
-from graph_tool import Vertex
+from opencypher_graphtool._graph_tool import Edge
+from opencypher_graphtool._graph_tool import Graph
+from opencypher_graphtool._graph_tool import Vertex
 from typing import Any
 from typing import Callable
 from .errors import OpenCypherError

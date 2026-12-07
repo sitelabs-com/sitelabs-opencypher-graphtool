@@ -16,8 +16,8 @@
 from __future__ import annotations
 
 import numpy as np
-from graph_tool import Graph
-from graph_tool import Vertex
+from opencypher_graphtool._graph_tool import Graph
+from opencypher_graphtool._graph_tool import Vertex
 from typing import Any
 from typing import Callable
 from .errors import OpenCypherError

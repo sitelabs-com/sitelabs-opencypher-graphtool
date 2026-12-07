@@ -15,9 +15,9 @@
 """Creating, changing and deleting graph-tool nodes and relationships (with undo for transactions)."""
 from __future__ import annotations
 
-from graph_tool import Edge
-from graph_tool import Graph
-from graph_tool import Vertex
+from opencypher_graphtool._graph_tool import Edge
+from opencypher_graphtool._graph_tool import Graph
+from opencypher_graphtool._graph_tool import Vertex
 from typing import Any
 from .locking import _check_write
 from .common import CORE_KEYS, _CHUNKS, _norm, _txn_of

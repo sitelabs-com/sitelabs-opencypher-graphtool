@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import json
 import warnings
-from graph_tool import Graph
+from opencypher_graphtool._graph_tool import Graph
 from typing import Any
 from typing import Iterable
 from .ids import new_id, norm_id
