@@ -560,7 +560,8 @@ RETURN id(a) AS id, elementId(a) AS element_id, labels(a) AS labels, keys(a) AS 
 <pre><code class="language-opencypher">MATCH p = (:Member {member_no: 1})-[:FRIENDS_WITH]-&gt;()-[:FRIENDS_WITH]-&gt;() RETURN length(p) AS path, size(nodes(p)) AS nodes, size('abc') AS string LIMIT 1
 </code></pre>
 <h2 id="graph-algorithm-procedures">Graph algorithm procedures</h2>
-<p>These run in graph-tool over the whole graph. <code>YIELD</code> names the columns, <code>AS</code> renames them, and a
+<p>These run over the whole graph: in graph-tool on one machine, or as the project serving the console
+runs them (a partitioned graph, as supersteps at its partitions). <code>YIELD</code> names the columns, <code>AS</code> renames them, and a
 <code>WHERE</code> after <code>YIELD</code> filters them.</p>
 <p>PageRank, on the friendships only, both directions:</p>
 <pre><code class="language-opencypher">CALL gt.pageRank({direction: 'BOTH', relationshipTypes: ['FRIENDS_WITH'], dampingFactor: 0.85})
