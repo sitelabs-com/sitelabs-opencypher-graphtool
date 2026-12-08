@@ -11,6 +11,13 @@ writes (what a stored graph or keyspace needs to keep working).
 
 ## [Unreleased]
 
+### Added
+
+- **`scripts/install_catalogue.py --dest <path>`**: where the copy goes in the project (default
+  `docs/query-catalogue.md`), for a project that keeps it elsewhere, as sitelabs-partitioned-graph
+  does (`docs/ui-and-querying/query-catalogue.md`). Without it, the script wrote a second copy and
+  left the real one as it was.
+
 ## [0.2.6] - 2026-12-08
 
 ### Changed

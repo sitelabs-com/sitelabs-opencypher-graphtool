@@ -73,7 +73,8 @@ project's pin, then refresh its copy:
 
 ```bash
 python scripts/install_catalogue.py ../sitelabs-graph-database                 # writes its docs/query-catalogue.md
-python scripts/install_catalogue.py --check ../sitelabs-partitioned-graph      # is its copy current?
+python scripts/install_catalogue.py --check ../sitelabs-partitioned-graph \
+    --dest docs/ui-and-querying/query-catalogue.md                             # is its copy current?
 ```
 
 ## The modules

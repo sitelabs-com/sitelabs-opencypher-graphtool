@@ -16,9 +16,10 @@
 project pins (its requirements.txt), so the project documents the openCypher it actually runs.
 
     python scripts/install_catalogue.py ../sitelabs-graph-database                 # write the copy
-    python scripts/install_catalogue.py --check ../sitelabs-partitioned-graph      # is it current?
+    python scripts/install_catalogue.py --check ../sitelabs-partitioned-graph \
+        --dest docs/ui-and-querying/query-catalogue.md                            # is it current?
 
-The copy is <project>/docs/query-catalogue.md: whatever the project keeps above the marker line
+The copy is <project>/docs/query-catalogue.md, or --dest, a path in the project: whatever the project keeps above the marker line
 (its docs menu, written by its own docs tool), the marker, then this repository's file at that tag,
 unchanged. The marker names the tag and the sha256 of what follows it; the project's tests check
 both, so a copy edited by hand, or left behind when the pin moves, fails them. Change the catalogue
@@ -59,10 +60,15 @@ def marker(tag: str, body: str) -> str:
             f"tag's {SOURCE}: change it there, then run its scripts/install_catalogue.py. -->\n")
 
 
-def build(project: Path) -> tuple[Path, str]:
+DEST = "docs/query-catalogue.md"
+
+
+def build(project: Path, where: str = DEST) -> tuple[Path, str]:
     tag = pinned_tag(project)
     body = catalogue_at(tag)
-    dest = project / "docs" / "query-catalogue.md"
+    dest = project / where
+    if not dest.parent.is_dir():
+        sys.exit(f"{dest.parent}: no such directory in the project (--dest is a path in it)")
     old = dest.read_text() if dest.exists() else ""
     m = MARKER.search(old)
     head = old[:m.start()] if m else ""
@@ -73,14 +79,16 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("project", type=Path, help="the project's directory")
     ap.add_argument("--check", action="store_true", help="change nothing; exit 1 if the copy is out of date")
+    ap.add_argument("--dest", default=DEST, help=f"the copy's path in the project (default {DEST})")
     a = ap.parse_args()
-    dest, text = build(a.project.resolve())
+    dest, text = build(a.project.resolve(), a.dest)
     current = dest.read_text() if dest.exists() else None
     if current == text:
         print(f"{dest}: up to date")
         return 0
     if a.check:
-        print(f"{dest}: out of date (run python scripts/install_catalogue.py {a.project})")
+        again = f" --dest {a.dest}" if a.dest != DEST else ""
+        print(f"{dest}: out of date (run python scripts/install_catalogue.py {a.project}{again})")
         return 1
     dest.write_text(text)
     print(f"{dest}: written, from {pinned_tag(a.project.resolve())}")
