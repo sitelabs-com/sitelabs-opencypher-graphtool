@@ -122,7 +122,8 @@ the console's sections hold only reads, and that every parameter block is JSON.<
 tag they pin. Their tests fail if the copy is edited there, or left behind when the pin moves.
 Change it here, release a tag, move a project's pin, then refresh its copy:</p>
 <pre><code class="language-bash">python scripts/install_catalogue.py ../sitelabs-graph-database                 # writes its docs/query-catalogue.md
-python scripts/install_catalogue.py --check ../sitelabs-partitioned-graph      # is its copy current?
+python scripts/install_catalogue.py --check ../sitelabs-partitioned-graph \
+    --dest docs/ui-and-querying/query-catalogue.md                             # is its copy current?
 </code></pre>
 <p>The copy is word for word, so <code>docs/query-catalogue.md</code> has no menu at the top, unlike the other
 pages (<code>NO_MENU</code> in <code>tools/docs.py</code>). It names none of the projects that copy it.</p>
