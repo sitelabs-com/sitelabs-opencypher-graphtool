@@ -11,6 +11,15 @@ writes (what a stored graph or keyspace needs to keep working).
 
 ## [Unreleased]
 
+## [0.2.6] - 2026-12-08
+
+### Changed
+
+- **The query catalogue no longer says the graph algorithm procedures always run in graph-tool.**
+  On one machine they do; a project serving the console may run them its own way, as
+  sitelabs-partitioned-graph does, at its partitions, whose servers have no graph-tool.
+  Documentation only: no code changed.
+
 ## [0.2.5] - 2026-12-07
 
 ### Added
@@ -181,7 +190,9 @@ writes (what a stored graph or keyspace needs to keep working).
   modules (lexer, parser, planner and execution, models and schema, stores including Cassandra,
   graph functions, procedures), with its 103 tests. Gremlin's leftovers removed.
 
-[Unreleased]: https://github.com/sitelabs-com/sitelabs-opencypher-graphtool/compare/v0.2.4...HEAD
+[Unreleased]: https://github.com/sitelabs-com/sitelabs-opencypher-graphtool/compare/v0.2.6...HEAD
+[0.2.6]: https://github.com/sitelabs-com/sitelabs-opencypher-graphtool/compare/v0.2.5...v0.2.6
+[0.2.5]: https://github.com/sitelabs-com/sitelabs-opencypher-graphtool/compare/v0.2.4...v0.2.5
 [0.2.4]: https://github.com/sitelabs-com/sitelabs-opencypher-graphtool/compare/v0.2.3...v0.2.4
 [0.2.3]: https://github.com/sitelabs-com/sitelabs-opencypher-graphtool/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/sitelabs-com/sitelabs-opencypher-graphtool/compare/v0.2.1...v0.2.2

@@ -713,7 +713,8 @@ MATCH p = (:Member {member_no: 1})-[:FRIENDS_WITH]->()-[:FRIENDS_WITH]->() RETUR
 
 ## Graph algorithm procedures
 
-These run in graph-tool over the whole graph. `YIELD` names the columns, `AS` renames them, and a
+These run over the whole graph: in graph-tool on one machine, or as the project serving the console
+runs them (a partitioned graph, as supersteps at its partitions). `YIELD` names the columns, `AS` renames them, and a
 `WHERE` after `YIELD` filters them.
 
 PageRank, on the friendships only, both directions:
