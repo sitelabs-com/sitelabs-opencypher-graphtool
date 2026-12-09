@@ -11,12 +11,24 @@ writes (what a stored graph or keyspace needs to keep working).
 
 ## [Unreleased]
 
+## [0.2.7] - 2026-12-09
+
 ### Added
 
 - **`scripts/install_catalogue.py --dest <path>`**: where the copy goes in the project (default
   `docs/query-catalogue.md`), for a project that keeps it elsewhere, as sitelabs-partitioned-graph
   does (`docs/ui-and-querying/query-catalogue.md`). Without it, the script wrote a second copy and
   left the real one as it was.
+- **`scripts/install_catalogue.py` reads the pin from `pyproject.toml`**, then `requirements.txt`,
+  for a project that declares its dependencies there, as sitelabs-partitioned-graph does.
+
+### Fixed
+
+- **numpy is a declared dependency.** The package imports it (the procedures, at import time), but
+  only graph-tool brought it, so since 0.2.5 made graph-tool optional, `import opencypher_graphtool`
+  failed with `No module named 'numpy'` where neither was installed. `annotated-types`, which the
+  models import, is declared too (pydantic already required it). `tests/test_dependencies.py`
+  checks that every package the engine imports is declared.
 
 ## [0.2.6] - 2026-12-08
 
@@ -197,7 +209,8 @@ writes (what a stored graph or keyspace needs to keep working).
   modules (lexer, parser, planner and execution, models and schema, stores including Cassandra,
   graph functions, procedures), with its 103 tests. Gremlin's leftovers removed.
 
-[Unreleased]: https://github.com/sitelabs-com/sitelabs-opencypher-graphtool/compare/v0.2.6...HEAD
+[Unreleased]: https://github.com/sitelabs-com/sitelabs-opencypher-graphtool/compare/v0.2.7...HEAD
+[0.2.7]: https://github.com/sitelabs-com/sitelabs-opencypher-graphtool/compare/v0.2.6...v0.2.7
 [0.2.6]: https://github.com/sitelabs-com/sitelabs-opencypher-graphtool/compare/v0.2.5...v0.2.6
 [0.2.5]: https://github.com/sitelabs-com/sitelabs-opencypher-graphtool/compare/v0.2.4...v0.2.5
 [0.2.4]: https://github.com/sitelabs-com/sitelabs-opencypher-graphtool/compare/v0.2.3...v0.2.4

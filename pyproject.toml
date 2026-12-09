@@ -18,7 +18,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "opencypher-graphtool"
-version = "0.2.6"
+version = "0.2.7"
 description = "An openCypher query engine for graph-tool, with pluggable property stores (in memory, Apache Cassandra)"
 readme = "README.md"
 license = "Apache-2.0"
@@ -28,6 +28,8 @@ requires-python = ">=3.12"
 # graph-tool is not on PyPI: install it from conda-forge (environment.yml) before this package.
 dependencies = [
     "pydantic>=2.14",       # the data model (Models, NodeModel, RelationshipModel, Field)
+    "numpy>=2.3",           # the schema's masks, the procedures, vectors (graph-tool brings it too, but it's optional)
+    "annotated-types>=0.6", # Len, for list fields' lengths (models); pydantic's own, with its floor
 ]
 
 [project.optional-dependencies]
