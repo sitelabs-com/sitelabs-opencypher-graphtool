@@ -13,7 +13,7 @@
 # limitations under the License.
 
 """Copy docs/query-catalogue.md into a project that uses the engine, as it is at the tag the
-project pins (its requirements.txt), so the project documents the openCypher it actually runs.
+project pins (its pyproject.toml, or requirements.txt), so the project documents the openCypher it actually runs.
 
     python scripts/install_catalogue.py ../sitelabs-graph-database                 # write the copy
     python scripts/install_catalogue.py --check ../sitelabs-partitioned-graph \
@@ -40,11 +40,12 @@ MARKER = re.compile(r"^<!-- query-catalogue: sitelabs-opencypher-graphtool (v\d+
 
 
 def pinned_tag(project: Path) -> str:
-    req = project / "requirements.txt"
-    m = PIN.search(req.read_text()) if req.exists() else None
-    if m is None:
-        sys.exit(f"{req}: no 'sitelabs-opencypher-graphtool.git@vX.Y.Z' pin")
-    return m.group(1)
+    for name in ("pyproject.toml", "requirements.txt"):
+        f = project / name
+        m = PIN.search(f.read_text()) if f.exists() else None
+        if m:
+            return m.group(1)
+    sys.exit(f"{project}: no 'sitelabs-opencypher-graphtool.git@vX.Y.Z' pin in pyproject.toml or requirements.txt")
 
 
 def catalogue_at(tag: str) -> str:
